@@ -287,6 +287,10 @@ kfork(void)
 
   safestrcpy(np->name, p->name, sizeof(p->name));
 
+  // Copy sandboxing mask and path from parent to child
+  np->pbcall_mask = p->pbcall_mask;
+  safestrcpy(np->pbcall_path, p->pbcall_path, sizeof(p->pbcall_path));
+
   pid = np->pid;
 
   release(&np->lock);

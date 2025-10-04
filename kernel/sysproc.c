@@ -105,3 +105,19 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64
+sys_pbcall(void)
+{
+  int mask;
+  char path[128];
+  struct proc *p = myproc();
+
+  argint(0, &mask);
+  if(argstr(1, path, 128) < 0)
+    return -1;
+
+  p->pbcall_mask = mask;
+  safestrcpy(p->pbcall_path, path, 128);
+  return 0;
+}

@@ -101,6 +101,7 @@ extern uint64 sys_unlink(void);
 extern uint64 sys_link(void);
 extern uint64 sys_mkdir(void);
 extern uint64 sys_close(void);
+extern uint64 sys_pbcall(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -126,6 +127,7 @@ static uint64 (*syscalls[])(void) = {
 [SYS_link]    sys_link,
 [SYS_mkdir]   sys_mkdir,
 [SYS_close]   sys_close,
+[SYS_pbcall]  sys_pbcall,
 };
 
 void
@@ -136,6 +138,22 @@ syscall(void)
 
   num = p->trapframe->a7;
   if(num > 0 && num < NELEM(syscalls) && syscalls[num]) {
+    // Check if this syscall is masked
+    if(p->pbcall_mask & (1 << num)) {
+      // For open and exec, check if the path matches the allowed path
+      if((num == SYS_open || num == SYS_exec) && strncmp(p->pbcall_path, "-", 2) != 0) {
+        char path[128];
+        if(argstr(0, path, 128) >= 0 && strncmp(path, p->pbcall_path, 128) == 0) {
+          // Path matches, allow the syscall
+          p->trapframe->a0 = syscalls[num]();
+          return;
+        }
+      }
+      // Syscall is masked and path doesn't match (or not open/exec), reject it
+      p->trapframe->a0 = -1;
+      return;
+    }
+
     // Use num to lookup the system call function for num, call it,
     // and store its return value in p->trapframe->a0
     p->trapframe->a0 = syscalls[num]();

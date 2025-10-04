@@ -41,8 +41,8 @@ main(int argc, char *argv[])
     exit(1);
   }
   if(pid == 0) {
-    if (interpose(atoi(argv[mask]), argv[mask+1]) < 0) {
-      printf("%s: interpose failed", argv[0]);
+    if (pbcall(atoi(argv[mask]), argv[mask+1]) < 0) {
+      printf("%s: pbcall failed", argv[0]);
       exit(1);
     }
     exec(nargv[0], nargv);

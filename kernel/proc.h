@@ -104,4 +104,6 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
+  int pbcall_mask;             // Syscall mask for sandboxing
+  char pbcall_path[128];       // Allowed path for sandboxed open/exec
 };

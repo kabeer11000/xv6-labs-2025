@@ -20,3 +20,5 @@
 #define SYS_link   19
 #define SYS_mkdir  20
 #define SYS_close  21
+// Process Block (sys)call (System call to block other system calls for a process)
+#define SYS_pbcall  22
